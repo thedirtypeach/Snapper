@@ -2,6 +2,8 @@
 
 Rectangle-style drag-to-snap for Windows 11. Drag a window by its title bar to a screen edge; a translucent footprint previews where it will land, and releasing the mouse snaps it there.
 
+![Snapper on a 5120x1440 monitor: Editor dragged to the bottom left third then the center becomes two thirds, Terminal and Browser go to the right corner sixths, Chat to the center third](docs/demo.gif)
+
 Snapper is built primarily for 49-inch and other super-ultrawide (32:9) monitors, where one screen is wide enough to work like three side-by-side displays. Its layouts are cut in thirds and sixths for that shape; on a standard 16:9 monitor they still work, but the columns get narrow.
 
 | Drag the cursor to | Window becomes |
@@ -59,6 +61,8 @@ Snap area sizes live in `src/Zones.cs` (`EdgeMargin`, `CornerSize`, `HalfBandSiz
 ```
 
 The end-to-end test assumes a 5120x1440 primary monitor (the drag waypoints are hard-coded).
+
+`docs\record-demo.ps1` re-records `docs/demo.gif` (needs a running Snapper and ffmpeg; same monitor assumption). It drives the mouse for ~25 s and discards the take if you move the mouse.
 
 ## Attribution
 
