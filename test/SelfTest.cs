@@ -46,8 +46,8 @@ namespace Snapper
             Check("left edge middle", Zone.LeftHalf, Zones.Classify(new Point(0, 720), m, 1));
             Check("right edge middle", Zone.RightHalf, Zones.Classify(new Point(5119, 720), m, 1));
             Check("top middle", Zone.Maximize, Zones.Classify(new Point(2560, 0), m, 1));
-            Check("top-left corner", Zone.TopLeft, Zones.Classify(new Point(0, 0), m, 1));
-            Check("bottom-right corner", Zone.BottomRight, Zones.Classify(new Point(5119, 1439), m, 1));
+            Check("top-left corner", Zone.TopLeftSixth, Zones.Classify(new Point(0, 0), m, 1));
+            Check("bottom-right corner", Zone.BottomRightSixth, Zones.Classify(new Point(5119, 1439), m, 1));
             Check("left edge below corner", Zone.TopHalf, Zones.Classify(new Point(0, 60), m, 1));
             Check("right edge above corner", Zone.BottomHalf, Zones.Classify(new Point(5119, 1380), m, 1));
             Check("bottom left third", Zone.LeftThird, Zones.Classify(new Point(800, 1439), m, 1));
@@ -59,7 +59,9 @@ namespace Snapper
             Check("left half rect", new Rectangle(0, 0, 2560, 1440), Zones.Target(Zone.LeftHalf, m));
             Check("center third rect", new Rectangle(1706, 0, 1707, 1440), Zones.Target(Zone.CenterThird, m));
             Check("last two thirds rect", new Rectangle(1706, 0, 3414, 1440), Zones.Target(Zone.LastTwoThirds, m));
-            Check("work area offset", new Rectangle(100, 40, 50, 30), Zones.Target(Zone.BottomRight, new Rectangle(50, 10, 100, 60)));
+            Check("top-left sixth rect", new Rectangle(0, 0, 1706, 720), Zones.Target(Zone.TopLeftSixth, m));
+            Check("bottom-right sixth rect", new Rectangle(3413, 720, 1707, 720), Zones.Target(Zone.BottomRightSixth, m));
+            Check("work area offset", new Rectangle(116, 40, 34, 30), Zones.Target(Zone.BottomRightSixth, new Rectangle(50, 10, 100, 60)));
 
             ZoneTracker t = new ZoneTracker();
             Check("center alone", Zone.CenterThird, t.Next(Zone.CenterThird));
@@ -82,11 +84,12 @@ namespace Snapper
                 IntPtr hwnd = IntPtr.Zero;
                 for (int i = 0; i < 100 && hwnd == IntPtr.Zero; i++) { Thread.Sleep(100); hwnd = FindWindow(null, "SnapperTest"); }
                 if (hwnd == IntPtr.Zero) { Check("test window appears", true, false); return; }
+                Thread.Sleep(1000); // a press before the new window finishes showing is lost
 
                 Rectangle work = Screen().WorkingArea;
                 Drag(hwnd, "drag to left edge", new[] { new Point(0, 720) }, Zones.Target(Zone.LeftHalf, work));
                 Drag(hwnd, "drag to right edge", new[] { new Point(5119, 720) }, Zones.Target(Zone.RightHalf, work));
-                Drag(hwnd, "drag to top-left corner", new[] { new Point(0, 0) }, Zones.Target(Zone.TopLeft, work));
+                Drag(hwnd, "drag to top-left corner", new[] { new Point(0, 0) }, Zones.Target(Zone.TopLeftSixth, work));
                 Drag(hwnd, "drag to left edge below corner", new[] { new Point(0, 60) }, Zones.Target(Zone.TopHalf, work));
                 Drag(hwnd, "drag to bottom left third", new[] { new Point(800, 1439) }, Zones.Target(Zone.LeftThird, work));
                 Drag(hwnd, "drag to bottom center third", new[] { new Point(2560, 1439) }, Zones.Target(Zone.CenterThird, work));

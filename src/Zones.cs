@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 
 namespace Snapper
 {
@@ -6,13 +6,14 @@ namespace Snapper
     {
         None, Maximize,
         LeftHalf, RightHalf, TopHalf, BottomHalf,
-        TopLeft, TopRight, BottomLeft, BottomRight,
+        TopLeftSixth, TopRightSixth, BottomLeftSixth, BottomRightSixth,
         LeftThird, CenterThird, RightThird,
         FirstTwoThirds, LastTwoThirds
     }
 
-    // Snap areas follow Rectangle's README table ("Drag a window to the edge of the screen"):
-    // left/right edge -> half, top -> maximize, corners -> quarters, left/right edge just
+    // Snap areas follow Rectangle's README table ("Drag a window to the edge of the screen"), except
+    // that corners give sixths rather than quarters, which suits 32:9 monitors (Rectangle offers this
+    // as its sixthsSnapArea option): left/right edge -> half, top -> maximize, corners -> sixths, left/right edge just
     // above/below a corner -> top/bottom half, bottom left/center/right -> thirds, and a bottom
     // side third dragged to the bottom center -> first/last two thirds.
     static class Zones
@@ -39,8 +40,8 @@ namespace Snapper
             {
                 int fromTop = p.Y - monitor.Top;
                 int fromBottom = monitor.Bottom - 1 - p.Y;
-                if (fromTop < corner) return left ? Zone.TopLeft : Zone.TopRight;
-                if (fromBottom < corner) return left ? Zone.BottomLeft : Zone.BottomRight;
+                if (fromTop < corner) return left ? Zone.TopLeftSixth : Zone.TopRightSixth;
+                if (fromBottom < corner) return left ? Zone.BottomLeftSixth : Zone.BottomRightSixth;
                 if (fromTop < corner + band) return Zone.TopHalf;
                 if (fromBottom < corner + band) return Zone.BottomHalf;
                 return left ? Zone.LeftHalf : Zone.RightHalf;
@@ -49,8 +50,8 @@ namespace Snapper
             {
                 int fromLeft = p.X - monitor.Left;
                 int fromRight = monitor.Right - 1 - p.X;
-                if (fromLeft < corner) return top ? Zone.TopLeft : Zone.BottomLeft;
-                if (fromRight < corner) return top ? Zone.TopRight : Zone.BottomRight;
+                if (fromLeft < corner) return top ? Zone.TopLeftSixth : Zone.BottomLeftSixth;
+                if (fromRight < corner) return top ? Zone.TopRightSixth : Zone.BottomRightSixth;
                 if (top) return Zone.Maximize;
                 if (fromLeft * 3 < monitor.Width) return Zone.LeftThird;
                 if (fromLeft * 3 < monitor.Width * 2) return Zone.CenterThird;
@@ -71,10 +72,10 @@ namespace Snapper
                 case Zone.RightHalf: return new Rectangle(x + w2, y, w - w2, h);
                 case Zone.TopHalf: return new Rectangle(x, y, w, h2);
                 case Zone.BottomHalf: return new Rectangle(x, y + h2, w, h - h2);
-                case Zone.TopLeft: return new Rectangle(x, y, w2, h2);
-                case Zone.TopRight: return new Rectangle(x + w2, y, w - w2, h2);
-                case Zone.BottomLeft: return new Rectangle(x, y + h2, w2, h - h2);
-                case Zone.BottomRight: return new Rectangle(x + w2, y + h2, w - w2, h - h2);
+                case Zone.TopLeftSixth: return new Rectangle(x, y, t1, h2);
+                case Zone.TopRightSixth: return new Rectangle(x + t2, y, w - t2, h2);
+                case Zone.BottomLeftSixth: return new Rectangle(x, y + h2, t1, h - h2);
+                case Zone.BottomRightSixth: return new Rectangle(x + t2, y + h2, w - t2, h - h2);
                 case Zone.LeftThird: return new Rectangle(x, y, t1, h);
                 case Zone.CenterThird: return new Rectangle(x + t1, y, t2 - t1, h);
                 case Zone.RightThird: return new Rectangle(x + t2, y, w - t2, h);
